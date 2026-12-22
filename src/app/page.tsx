@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { FeaturedPackages } from "@/components/home/FeaturedPackages";
 
 /**
  * Homepage — Hero section only (later sections get appended below in
@@ -83,6 +84,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <FeaturedPackages />
     </main>
   );
 }

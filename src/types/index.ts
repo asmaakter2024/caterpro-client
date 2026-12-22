@@ -22,3 +22,25 @@ export interface UserProfile {
   createdAt: string | Date | null;
   updatedAt: string | Date | null;
 }
+
+/** One package from `GET /api/packages` (public list — §5). */
+export interface PackageSummary {
+  id: string;
+  name: string;
+  description: string;
+  image: string;
+  category: string | null;
+  /** Minor units of the display currency (§7) — divide by 100 for display. */
+  pricePerPerson: number;
+  minGuestCount: number;
+  additionalInfo: string;
+  createdAt: string | Date | null;
+  updatedAt: string | Date | null;
+}
+
+/** Response body of `GET /api/packages`. */
+export interface PackageListResponse {
+  success: boolean;
+  packages: PackageSummary[];
+  pagination: { page: number; limit: number; total: number; totalPages: number };
+}
