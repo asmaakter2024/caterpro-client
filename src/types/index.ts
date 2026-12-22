@@ -38,6 +38,16 @@ export interface PackageSummary {
   updatedAt: string | Date | null;
 }
 
+/** Response body of `GET /api/categories` (admin CRUD mirrors the same shape). */
+export interface Category {
+  id: string;
+  name: string;
+  description: string;
+  image: string;
+  createdAt: string | Date | null;
+  updatedAt: string | Date | null;
+}
+
 /** Response body of `GET /api/packages`. */
 export interface PackageListResponse {
   success: boolean;
