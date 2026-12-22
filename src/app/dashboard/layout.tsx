@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { Loader } from "@/components/shared/Loader";
+import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { authClient } from "@/lib/auth";
 
 /**
@@ -25,5 +26,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   if (isPending || !data) return <Loader label="Checking your session..." />;
 
-  return <>{children}</>;
+  // Signed in → dashboard chrome (sidebar + header) around the routed page.
+  return <DashboardShell>{children}</DashboardShell>;
 }
