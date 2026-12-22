@@ -48,6 +48,23 @@ export interface Category {
   updatedAt: string | Date | null;
 }
 
+/** Embedded menu item (§3) as returned by the packages endpoints. */
+export interface MenuItem {
+  id: string;
+  name: string;
+  image: string;
+  description: string;
+  foodCategory: string;
+}
+
+/** Package returned by `GET /api/manager/packages` (full record). */
+export interface ManagedPackage extends PackageSummary {
+  manager: string;
+  menuItems: MenuItem[];
+  isActive: boolean;
+  visibility: boolean;
+}
+
 /** Response body of `GET /api/packages`. */
 export interface PackageListResponse {
   success: boolean;

@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: "/dashboard/categories", label: "Categories" },
   { href: "/dashboard/packages", label: "My Packages" },
   { href: "/dashboard/bookings", label: "Bookings" },
+  { href: "/dashboard/managers", label: "Managers", adminOnly: true },
   { href: "/dashboard/profile", label: "Profile" },
 ];
 
@@ -33,6 +34,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const [signingOut, setSigningOut] = useState(false);
 
   const user = data?.user;
+  const role = user?.role;
+  // "Managers" is visible to admins only (§5.3 — admin account management).
+  const navItems = NAV_ITEMS.filter((item) => !item.adminOnly || role === "ADMIN");
 
   const isActive = (href: string) =>
     href === "/dashboard" ? pathname === "/dashboard" : pathname === href || pathname.startsWith(`${href}/`);
@@ -61,7 +65,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
   const nav = (
     <nav aria-label="Dashboard" className="flex flex-col gap-1 px-3 pb-4">
-      {NAV_ITEMS.map((item) => (
+      {navItems.map((item) => (
         <Link
           key={item.href}
           href={item.href}
