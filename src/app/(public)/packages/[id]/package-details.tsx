@@ -14,9 +14,9 @@ type State =
   | { status: "error"; message: string; notFound: boolean }
   | { status: "ready"; pkg: PackageDetail; categoryName: string };
 
-/** §7: amounts are stored in minor units — UI divides by 100 for display. */
-function formatPrice(minorUnits: number): string {
-  return `৳${(minorUnits / 100).toLocaleString("en-US")}`;
+/** §7: amounts are stored in BDT (Taka) — display directly as ৳. */
+function formatPrice(amount: number): string {
+  return `৳${amount.toLocaleString("en-US")}`;
 }
 
 /**

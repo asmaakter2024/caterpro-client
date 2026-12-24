@@ -20,8 +20,8 @@ interface CreateBookingResponse {
 const inputClass =
   "mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none transition-colors placeholder:text-zinc-500 focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:bg-zinc-50 disabled:opacity-70";
 
-function formatPrice(minorUnits: number): string {
-  return `৳${(minorUnits / 100).toLocaleString("en-US")}`;
+function formatPrice(amount: number): string {
+  return `৳${amount.toLocaleString("en-US")}`;
 }
 
 /**

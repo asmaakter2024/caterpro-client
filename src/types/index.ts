@@ -70,6 +70,35 @@ export interface PackageDetail extends Omit<ManagedPackage, "manager"> {
   manager: { id: string; name: string } | null;
 }
 
+/** Response body of `GET /api/bookings` (customer's own bookings, newest first). */
+export type BookingStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "REJECTED"
+  | "PREPARATION"
+  | "IN_PROGRESS"
+  | "COMPLETED"
+  | "CANCELLED";
+
+export interface Booking {
+  id: string;
+  customer: string;
+  package: string;
+  packageName: string;
+  pricePerPerson: number;
+  eventDate: string | Date | null;
+  eventType: string;
+  location: string;
+  guestCount: number;
+  specialInstructions: string;
+  /** Minor units (§7) — divide by 100 for display. */
+  totalAmount: number;
+  bookingStatus: BookingStatus;
+  manager: string;
+  createdAt: string | Date | null;
+  updatedAt: string | Date | null;
+}
+
 /** Response body of `GET /api/packages`. */
 export interface PackageListResponse {
   success: boolean;

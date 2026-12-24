@@ -710,7 +710,7 @@ export default function PackagesPage() {
                       </div>
                     </div>
                     <p className="mt-3 text-sm text-zinc-700">
-                      {(pkg.pricePerPerson / 100).toLocaleString("en-US")} / person · min{" "}
+                      {pkg.pricePerPerson.toLocaleString("en-US")} / person · min{" "}
                       {pkg.minGuestCount} guests · {pkg.menuItems.length} menu items
                     </p>
                     {pkg.additionalInfo && (

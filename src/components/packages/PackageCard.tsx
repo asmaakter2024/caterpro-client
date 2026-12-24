@@ -2,9 +2,9 @@ import Link from "next/link";
 import { SmartImage } from "@/components/shared/SmartImage";
 import type { PackageSummary } from "@/types";
 
-/** §7: `pricePerPerson` is minor units — UI divides for display (default BDT → ৳). */
-function formatPrice(minorUnits: number): string {
-  return `৳${(minorUnits / 100).toLocaleString("en-US")}`;
+/** §7: `pricePerPerson` is stored in BDT (Taka) — display as ৳. */
+function formatPrice(amount: number): string {
+  return `৳${amount.toLocaleString("en-US")}`;
 }
 
 /**
