@@ -11,13 +11,13 @@ type State =
   | { status: "error"; message: string }
   | { status: "ready"; packages: PackageSummary[] };
 
-/** Homepage section: up to 3 packages from `GET /api/packages` (real data only). */
+/** Homepage section: up to 6 packages from `GET /api/packages` (real data only). */
 export function FeaturedPackages() {
   const [state, setState] = useState<State>({ status: "loading" });
 
   const load = useCallback(() => {
     setState({ status: "loading" });
-    apiFetch<PackageListResponse>("/api/packages?limit=3")
+    apiFetch<PackageListResponse>("/api/packages?limit=6")
       .then((data) => setState({ status: "ready", packages: data.packages }))
       .catch((error: unknown) =>
         setState({
@@ -66,7 +66,7 @@ export function FeaturedPackages() {
             aria-label="Loading featured packages"
             className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
           >
-            {[0, 1, 2].map((i) => (
+            {[0, 1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
                 aria-hidden="true"
