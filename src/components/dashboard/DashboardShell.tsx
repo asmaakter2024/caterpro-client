@@ -6,11 +6,20 @@ import { useState, type ReactNode } from "react";
 import { authClient } from "@/lib/auth";
 
 /** Manager dashboard navigation (§10 — role pages arrive with their stages). */
-const NAV_ITEMS = [
+const NAV_ITEMS: {
+  href: string;
+  label: string;
+  managerHref?: string;
+  adminOnly?: boolean;
+}[] = [
   { href: "/dashboard", label: "Overview" },
   { href: "/dashboard/categories", label: "Categories" },
   { href: "/dashboard/packages", label: "My Packages" },
-  { href: "/dashboard/bookings", label: "Bookings" },
+  {
+    href: "/dashboard/bookings",
+    managerHref: "/dashboard/manager/bookings",
+    label: "Bookings",
+  },
   { href: "/dashboard/managers", label: "Managers", adminOnly: true },
   { href: "/dashboard/profile", label: "Profile" },
 ];
@@ -36,7 +45,13 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const user = data?.user;
   const role = user?.role;
   // "Managers" is visible to admins only (§5.3 — admin account management).
-  const navItems = NAV_ITEMS.filter((item) => !item.adminOnly || role === "ADMIN");
+  // Managers get their own assigned-bookings page under /dashboard/manager.
+  const navItems = NAV_ITEMS.filter(
+    (item) => !item.adminOnly || role === "ADMIN",
+  ).map((item) => ({
+    ...item,
+    href: role === "CATERING_MANAGER" && item.managerHref ? item.managerHref : item.href,
+  }));
 
   const isActive = (href: string) =>
     href === "/dashboard" ? pathname === "/dashboard" : pathname === href || pathname.startsWith(`${href}/`);
