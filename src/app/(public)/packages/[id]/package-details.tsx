@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { BookingForm } from "@/components/bookings/BookingForm";
 import { SmartImage } from "@/components/shared/SmartImage";
 import { ApiRequestError, apiFetch } from "@/lib/api";
 import { authClient } from "@/lib/auth";
@@ -26,7 +27,7 @@ function formatPrice(minorUnits: number): string {
 export default function PackageDetailsPage() {
   const params = useParams<{ id: string }>();
   const id = typeof params?.id === "string" ? params.id : "";
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
   const user = session?.user;
 
   const [state, setState] = useState<State>({ status: "loading" });
@@ -127,10 +128,10 @@ export default function PackageDetailsPage() {
   }
 
   const { pkg, categoryName } = currentState;
-  // Booking requests arrive in the booking stage; guests sign in first and
-  // return to this package via the redirect param.
+  // Booking requests are placed in the booking form below; signed-out guests
+  // sign in first and return to this package via the redirect param.
   const bookHref = user
-    ? "/dashboard"
+    ? "#booking"
     : `/login?redirect=${encodeURIComponent(`/packages/${id}`)}`;
 
   return (
@@ -224,6 +225,49 @@ export default function PackageDetailsPage() {
             </p>
           </div>
         </div>
+
+        <section
+          id="booking"
+          aria-labelledby="booking-heading"
+          className="mt-12 scroll-mt-24"
+        >
+          <div className="rounded-2xl border border-primary/10 bg-cream px-5 py-6 sm:px-6 sm:py-8">
+            <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gold">
+                  Reserve your date
+                </p>
+                <h2
+                  id="booking-heading"
+                  className="mt-1 text-2xl font-bold tracking-tight text-primary"
+                >
+                  Book {pkg.name}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-primary/70">
+                  Share your event details to send a booking request. The catering partner will
+                  review and confirm availability.
+                </p>
+                <dl className="mt-5 grid gap-3 rounded-xl border border-primary/10 bg-white px-4 py-3 text-sm sm:grid-cols-2 lg:grid-cols-1">
+                  <div className="flex items-center justify-between gap-4">
+                    <dt className="text-primary/60">Price per person</dt>
+                    <dd className="font-semibold text-primary">{formatPrice(pkg.pricePerPerson)}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-4">
+                    <dt className="text-primary/60">Minimum guests</dt>
+                    <dd className="font-semibold text-primary">{pkg.minGuestCount}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <BookingForm
+                key={pkg.id}
+                pkg={pkg}
+                user={user ?? null}
+                sessionPending={sessionPending}
+              />
+            </div>
+          </div>
+        </section>
 
         <section aria-labelledby="menu-heading" className="mt-12">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">

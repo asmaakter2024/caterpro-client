@@ -50,3 +50,76 @@ export function validateRegister(input: {
 export function hasErrors(errors: FieldErrors): boolean {
   return Object.values(errors).some(Boolean);
 }
+
+// ---------------------------------------------------------------------------
+// Booking request form (POST /api/bookings — mirrors backend rules plus the
+// package's minimum guest count).
+// ---------------------------------------------------------------------------
+
+export type BookingFormField =
+  | "eventDate"
+  | "eventType"
+  | "location"
+  | "guestCount"
+  | "specialInstructions";
+
+export type BookingFieldErrors = Partial<Record<BookingFormField, string>>;
+
+/** True only for a `YYYY-MM-DD` date strictly after today (local time). */
+function isFutureDateInput(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const selected = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(selected.getTime())) return false;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return selected.getTime() > today.getTime();
+}
+
+export function validateBooking(input: {
+  eventDate: string;
+  eventType: string;
+  location: string;
+  guestCount: string;
+  specialInstructions: string;
+  minGuestCount: number;
+}): BookingFieldErrors {
+  const errors: BookingFieldErrors = {};
+
+  if (!input.eventDate.trim()) {
+    errors.eventDate = "Event date is required";
+  } else if (!isFutureDateInput(input.eventDate.trim())) {
+    errors.eventDate = "Event date must be in the future";
+  }
+
+  const eventType = input.eventType.trim();
+  if (!eventType) {
+    errors.eventType = "Event type is required";
+  } else if (eventType.length > 100) {
+    errors.eventType = "Event type must be at most 100 characters";
+  }
+
+  const location = input.location.trim();
+  if (!location) {
+    errors.location = "Location is required";
+  } else if (location.length > 200) {
+    errors.location = "Location must be at most 200 characters";
+  }
+
+  const rawGuests = input.guestCount.trim();
+  if (!rawGuests) {
+    errors.guestCount = "Guest count is required";
+  } else {
+    const guests = Number(rawGuests);
+    if (!Number.isInteger(guests)) {
+      errors.guestCount = "Enter a whole number of guests";
+    } else if (guests < input.minGuestCount) {
+      errors.guestCount = `Minimum ${input.minGuestCount} guests for this package`;
+    }
+  }
+
+  if (input.specialInstructions.trim().length > 1000) {
+    errors.specialInstructions = "Special instructions must be at most 1000 characters";
+  }
+
+  return errors;
+}
