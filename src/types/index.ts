@@ -65,6 +65,11 @@ export interface ManagedPackage extends PackageSummary {
   visibility: boolean;
 }
 
+/** Public package details returned by `GET /api/packages/:id`. */
+export interface PackageDetail extends Omit<ManagedPackage, "manager"> {
+  manager: { id: string; name: string } | null;
+}
+
 /** Response body of `GET /api/packages`. */
 export interface PackageListResponse {
   success: boolean;

@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { SmartImage } from "@/components/shared/SmartImage";
 import type { PackageSummary } from "@/types";
 
 /** §7: `pricePerPerson` is minor units — UI divides for display (default BDT → ৳). */
@@ -19,22 +19,21 @@ export function PackageCard({ pkg }: { pkg: PackageSummary }) {
       className="group flex flex-col overflow-hidden rounded-2xl border border-primary/10 bg-cream transition-shadow hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
     >
       <div className="relative h-44 w-full bg-primary/10">
-        {pkg.image ? (
-          <Image
-            src={pkg.image}
-            alt={pkg.name}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="flex h-full items-center justify-center text-3xl font-bold text-primary/25"
-          >
-            C
-          </span>
-        )}
+        <SmartImage
+          src={pkg.image}
+          alt={pkg.name}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover"
+          fallback={
+            <span
+              aria-hidden="true"
+              className="flex h-full items-center justify-center text-3xl font-bold text-primary/25"
+            >
+              C
+            </span>
+          }
+        />
       </div>
 
       <div className="flex flex-1 flex-col p-5">

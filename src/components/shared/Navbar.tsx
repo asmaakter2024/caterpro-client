@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 /** Public navigation links (Navbar requirements: Home, Packages, About, Contact). */
 const LINKS = [
@@ -16,8 +16,26 @@ const LINKS = [
  * CaterPro public navbar — brand, links, Login / Get Started actions and a
  * responsive mobile menu. Brand colors come from the `primary` / `gold` /
  * `cream` theme tokens defined in globals.css.
+ *
+ * `usePathname` reads runtime URL data, so the client hook lives behind a
+ * Suspense boundary (required for dynamic routes with Cache Components).
  */
 export function Navbar() {
+  return (
+    <Suspense
+      fallback={
+        <div
+          aria-hidden="true"
+          className="sticky top-0 z-40 h-16 border-b border-primary/10 bg-cream"
+        />
+      }
+    >
+      <NavbarContent />
+    </Suspense>
+  );
+}
+
+function NavbarContent() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
