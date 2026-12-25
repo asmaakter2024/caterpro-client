@@ -99,6 +99,27 @@ export interface Booking {
   updatedAt: string | Date | null;
 }
 
+/** Payment attempt lifecycle (backend `payments.status`). */
+export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED";
+
+/** One payment attempt from `GET /api/payments/me` (newest first). */
+export interface Payment {
+  id: string;
+  transactionId: string;
+  booking: string;
+  customer: string;
+  manager: string;
+  /** Amount copied from the booking total (§7). */
+  amount: number;
+  currency: string;
+  method: "stripe";
+  status: PaymentStatus;
+  stripeSessionId: string | null;
+  stripePaymentIntentId: string | null;
+  createdAt: string | Date | null;
+  updatedAt: string | Date | null;
+}
+
 /** Response body of `GET /api/packages`. */
 export interface PackageListResponse {
   success: boolean;
