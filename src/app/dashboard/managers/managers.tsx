@@ -22,6 +22,34 @@ export default function ManagersPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [resetForm, setResetForm] = useState({ manager: "", newPassword: "" });
+  const [resetting, setResetting] = useState(false);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const [resetError, setResetError] = useState<string | null>(null);
+
+  async function onResetSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setResetting(true);
+    setResetError(null);
+    setResetNotice(null);
+    try {
+      const manager = resetForm.manager.trim();
+      const res = await apiFetch<{ success: boolean; manager: { email: string } }>(
+        `/api/admin/users/managers/${encodeURIComponent(manager)}/password`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ newPassword: resetForm.newPassword }),
+        },
+      );
+      setResetNotice(`Password reset for ${res.manager.email}.`);
+      setResetForm({ manager: "", newPassword: "" });
+    } catch (err: unknown) {
+      setResetError(err instanceof Error ? err.message : "Could not reset the manager password");
+    } finally {
+      setResetting(false);
+    }
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
@@ -118,6 +146,61 @@ export default function ManagersPage() {
           {saving ? "Creating…" : "Create manager account"}
         </button>
       </form>
+
+      <section className="mt-8">
+        <h2 className="text-lg font-bold text-primary">Reset manager password</h2>
+        <p className="mt-1 text-sm text-primary/70">
+          Set a new password for an existing CATERING_MANAGER account.
+        </p>
+
+        {resetNotice && (
+          <p role="status" className="mt-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+            {resetNotice}
+          </p>
+        )}
+        {resetError && (
+          <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {resetError}
+          </p>
+        )}
+
+        <form onSubmit={onResetSubmit} className="mt-4 rounded-2xl border border-primary/10 bg-white p-5 shadow-sm">
+          <label className="block text-sm font-medium text-zinc-700">
+            Manager email or account ID *
+            <input
+              required
+              value={resetForm.manager}
+              onChange={(e) => setResetForm({ ...resetForm, manager: e.target.value })}
+              className={inputClass}
+              placeholder="manager@example.com"
+              autoComplete="off"
+            />
+          </label>
+
+          <label className="mt-3 block text-sm font-medium text-zinc-700">
+            New password * (min. 8 characters)
+            <input
+              required
+              type="password"
+              minLength={8}
+              maxLength={128}
+              autoComplete="new-password"
+              value={resetForm.newPassword}
+              onChange={(e) => setResetForm({ ...resetForm, newPassword: e.target.value })}
+              className={inputClass}
+              placeholder="••••••••"
+            />
+          </label>
+
+          <button
+            type="submit"
+            disabled={resetting}
+            className="mt-5 w-full rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-primary/90 disabled:opacity-60"
+          >
+            {resetting ? "Resetting…" : "Reset password"}
+          </button>
+        </form>
+      </section>
     </div>
   );
 }
