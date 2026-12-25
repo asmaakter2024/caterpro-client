@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
+import { SmartImage } from "@/components/shared/SmartImage";
+import { authClient } from "@/lib/auth";
 
 /** Public navigation links (Navbar requirements: Home, Packages, About, Contact). */
 const LINKS = [
@@ -11,6 +13,47 @@ const LINKS = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
+
+function initialsOf(name: string | undefined): string {
+  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  return parts
+    .slice(0, 2)
+    .map((part) => part[0]!.toUpperCase())
+    .join("");
+}
+
+function NavbarAvatar({
+  name,
+  image,
+  className,
+  sizes,
+}: {
+  name: string | undefined;
+  image: string | null | undefined;
+  className: string;
+  sizes: string;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`relative flex shrink-0 overflow-hidden rounded-full bg-primary ${className}`}
+    >
+      <SmartImage
+        src={image}
+        alt=""
+        fill
+        sizes={sizes}
+        className="object-cover"
+        fallback={
+          <span className="flex h-full w-full items-center justify-center text-xs font-bold text-gold">
+            {initialsOf(name)}
+          </span>
+        }
+      />
+    </span>
+  );
+}
 
 /**
  * CaterPro public navbar — brand, links, Login / Get Started actions and a
@@ -37,7 +80,10 @@ export function Navbar() {
 
 function NavbarContent() {
   const pathname = usePathname();
+  const { data: session } = authClient.useSession();
   const [menuOpen, setMenuOpen] = useState(false);
+  const user = session?.user;
+  const role = user?.role ?? "CUSTOMER";
 
   // The dashboard renders its own role-aware sidebar + header (later stage).
   if (pathname.startsWith("/dashboard")) return null;
@@ -83,18 +129,47 @@ function NavbarContent() {
 
         {/* Desktop actions */}
         <div className="hidden items-center gap-2.5 md:flex">
-          <Link
-            href="/login"
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/5"
-          >
-            Login
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-[#c78b35]"
-          >
-            Get Started
-          </Link>
+          {user ? (
+            <>
+              <div className="flex items-center gap-2.5 rounded-lg border border-primary/10 bg-white/70 px-3 py-1.5">
+                <NavbarAvatar
+                  name={user.name}
+                  image={user.image}
+                  className="h-8 w-8"
+                  sizes="32px"
+                />
+                <div className="leading-tight">
+                  <p className="max-w-[10rem] truncate text-sm font-semibold text-primary">
+                    {user.name}
+                  </p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-primary/60">
+                    {role}
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/dashboard"
+                className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-[#c78b35]"
+              >
+                Dashboard
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="rounded-lg px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/5"
+              >
+                Login
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-[#c78b35]"
+              >
+                Get Started
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile menu toggle */}
@@ -156,22 +231,50 @@ function NavbarContent() {
               </li>
             ))}
           </ul>
-          <div className="mt-3 flex flex-col gap-2">
-            <Link
-              href="/login"
-              onClick={closeMenu}
-              className="rounded-lg border border-primary/20 px-4 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-primary/5"
-            >
-              Login
-            </Link>
-            <Link
-              href="/register"
-              onClick={closeMenu}
-              className="rounded-lg bg-gold px-4 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-[#c78b35]"
-            >
-              Get Started
-            </Link>
-          </div>
+          {user ? (
+            <div className="mt-3 flex flex-col gap-2">
+              <div className="flex items-center gap-3 rounded-lg border border-primary/10 bg-white/70 px-3 py-2.5">
+                <NavbarAvatar
+                  name={user.name}
+                  image={user.image}
+                  className="h-9 w-9"
+                  sizes="36px"
+                />
+                <div className="min-w-0 leading-tight">
+                  <p className="truncate text-sm font-semibold text-primary">
+                    {user.name}
+                  </p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-primary/60">
+                    {role}
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/dashboard"
+                onClick={closeMenu}
+                className="rounded-lg bg-gold px-4 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-[#c78b35]"
+              >
+                Dashboard
+              </Link>
+            </div>
+          ) : (
+            <div className="mt-3 flex flex-col gap-2">
+              <Link
+                href="/login"
+                onClick={closeMenu}
+                className="rounded-lg border border-primary/20 px-4 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-primary/5"
+              >
+                Login
+              </Link>
+              <Link
+                href="/register"
+                onClick={closeMenu}
+                className="rounded-lg bg-gold px-4 py-2.5 text-center text-sm font-semibold text-primary transition-colors hover:bg-[#c78b35]"
+              >
+                Get Started
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </header>
