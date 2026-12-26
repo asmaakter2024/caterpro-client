@@ -36,7 +36,7 @@ const additionalFields = inferAdditionalFields<{
  * no token handling in localStorage.
  */
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL ?? "http://localhost:4000",
+  baseURL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL ?? API_URL,
   plugins: [additionalFields],
 });
 
